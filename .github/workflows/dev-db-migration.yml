@@ -120,7 +120,7 @@ jobs:
         with:
           project_id: example-gcp-project
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-migration-dev
-          service_account: helpdesk-app-migration-runner-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com
       - uses: google-github-actions/get-gke-credentials@v3
         with:
           project_id: example-gcp-project
