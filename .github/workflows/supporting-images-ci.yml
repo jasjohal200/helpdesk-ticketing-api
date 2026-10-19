@@ -206,7 +206,7 @@ jobs:
         with:
           project_id: example-gcp-project
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-support-images-dev
-          service_account: helpdesk-app-support-image-publisher-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-support-pub-dev@example-gcp-project.iam.gserviceaccount.com
 
       - uses: google-github-actions/setup-gcloud@v3
 
