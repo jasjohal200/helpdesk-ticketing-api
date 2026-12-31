@@ -1,6 +1,6 @@
 # HelpDesk Ticketing API
 
-> **Project contributors:** Jas Johal (@jasjohal200) and Earlier Contributor (@earlier-contributor). **Original repository:** [earlier-contributor/HelpDeskCloud-App](https://github.com/earlier-contributor/HelpDeskCloud-App).
+> **Contributors:** Jas Johal (@jasjohal200) and an earlier contributor whose personal identifiers are omitted by agreement. Earlier contributions remain in the project history.
 
 A support-ticketing web application: an ASP.NET Core (.NET 10) REST API with a
 small browser dashboard, backed by PostgreSQL 17. It is packaged as a non-root
