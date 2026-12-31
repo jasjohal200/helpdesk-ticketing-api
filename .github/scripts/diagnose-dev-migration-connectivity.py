@@ -15,12 +15,12 @@ from urllib.parse import unquote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 
-PROJECT = "example-gcp-project"
+PROJECT = "your-gcp-project-id"
 REGION = "us-east1"
 CLUSTER = "helpdeskcloud-dev-gke"
 NAMESPACE = "helpdesk-dev"
 EXPECTED_IDENTITY = (
-    "helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com"
+    "helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com"
 )
 TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 GKE_IAM_PROPAGATION_RETRY_SECONDS = int(
