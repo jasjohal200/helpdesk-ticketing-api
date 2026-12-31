@@ -37,7 +37,7 @@ class SupportingDeliveryPolicyTests(unittest.TestCase):
         attest = workflow["jobs"]["attest"]
         self.assertIn("pull_request", attest["if"])
         publish = workflow["jobs"]["publish"]
-        self.assertIn("github.repository == 'earlier-contributor/HelpDeskCloud-App'", publish["if"])
+        self.assertIn("github.repository == 'jasjohal200/helpdesk-ticketing-api'", publish["if"])
         self.assertIn("workflow_dispatch", publish["if"])
         self.assertIn("DEV_SUPPORTING_IMAGES_PUBLISH_ENABLED", publish["if"])
         self.assertIn("inputs.approve_publication == true", publish["if"])
@@ -98,7 +98,7 @@ class SupportingDeliveryPolicyTests(unittest.TestCase):
                          "projects/123456789012/locations/global/workloadIdentityPools/"
                          "helpdesk-github/providers/github-app-migration-dev")
         self.assertEqual(auth["with"]["service_account"],
-                         "helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com")
+                         "helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com")
         self.assertNotIn("cloudsql", migration_script.lower())
         self.assertNotIn("secretmanager", migration_script.lower())
 
@@ -166,7 +166,7 @@ class SupportingDeliveryPolicyTests(unittest.TestCase):
         self.assertEqual(binding["kind"], "RoleBinding")
         self.assertEqual(binding["metadata"]["namespace"], "helpdesk-dev")
         self.assertEqual(binding["subjects"][0]["name"],
-                         "helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com")
+                         "helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com")
         job_rule = next(rule for rule in role["rules"] if "jobs" in rule["resources"])
         self.assertEqual(job_rule["verbs"], ["get", "list", "watch", "create"])
         self.assertNotIn("update", job_rule["verbs"])

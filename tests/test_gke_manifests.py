@@ -63,7 +63,7 @@ class GkeManifestTests(unittest.TestCase):
         self.assertIn("--private-ip", proxy["args"])
         self.assertIn("--address=127.0.0.1", proxy["args"])
         self.assertEqual(proxy["args"][-1],
-                         "example-gcp-project:us-east1:helpdeskcloud-dev-postgres")
+                         "your-gcp-project-id:us-east1:helpdeskcloud-dev-postgres")
         self.assertEqual(pod["volumes"][0]["csi"]["driver"], "secrets-store-gke.csi.k8s.io")
         self.assertTrue(pod["volumes"][0]["csi"]["readOnly"])
 
@@ -72,14 +72,14 @@ class GkeManifestTests(unittest.TestCase):
         providers = [item for item in manifests if item["kind"] == "SecretProviderClass"]
         self.assertEqual(len(providers), 2)
         self.assertEqual({item["spec"]["provider"] for item in providers}, {"gke"})
-        self.assertIn("projects/example-gcp-project/secrets/helpdesk-dev-db-connection/versions/latest",
+        self.assertIn("projects/your-gcp-project-id/secrets/helpdesk-dev-db-connection/versions/latest",
                       providers[0]["spec"]["parameters"]["secrets"])
         self.assertFalse(any(item["kind"] == "Secret" for item in manifests))
         accounts = {item["metadata"]["name"]: item for item in manifests if item["kind"] == "ServiceAccount"}
         self.assertEqual(accounts["helpdesk-dev-app"]["metadata"]["annotations"]["iam.gke.io/gcp-service-account"],
-                         "helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com")
+                         "helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com")
         self.assertEqual(accounts["helpdesk-dev-migrate"]["metadata"]["annotations"]["iam.gke.io/gcp-service-account"],
-                         "helpdesk-migrate-dev@example-gcp-project.iam.gserviceaccount.com")
+                         "helpdesk-migrate-dev@your-gcp-project-id.iam.gserviceaccount.com")
 
     def test_migration_job_is_manual_and_completes_with_native_sidecar(self):
         self.assertFalse(any(item["kind"] == "Job" for item in render()))

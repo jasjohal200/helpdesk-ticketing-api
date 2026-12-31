@@ -50,7 +50,7 @@ class DeliveryPolicyTests(unittest.TestCase):
         self.assertEqual(role["metadata"]["namespace"], "helpdesk-dev")
         self.assertEqual(binding["kind"], "RoleBinding")
         self.assertEqual(binding["subjects"][0]["name"],
-                         "helpdesk-app-deployer-dev@example-gcp-project.iam.gserviceaccount.com")
+                         "helpdesk-app-deployer-dev@your-gcp-project-id.iam.gserviceaccount.com")
         for rule in role["rules"]:
             if "serviceaccounts" in rule["resources"] or "secretproviderclasses" in rule["resources"]:
                 self.assertEqual(rule["verbs"], ["get"])
