@@ -21,9 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: example-gcp-project
+  PROJECT_ID: your-gcp-project-id
   REGION: us-east1
-  IMAGE_REPOSITORY: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images
+  IMAGE_REPOSITORY: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images
   PROXY_SOURCE_IMAGE: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.26.2@sha256:e8c76356fb586300c63f0d29c8c75cfeeba33c29736f9d4afa2df2d78cd0fa19
   PROXY_IMAGE: cloud-sql-proxy
   MIGRATION_IMAGE: postgres-client
@@ -52,7 +52,7 @@ jobs:
   validate:
     name: Build, verify architecture and scan both supporting images
     needs: changes
-    if: needs.changes.outputs.supporting_images == 'true' && github.repository == 'earlier-contributor/HelpDeskCloud-App' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/dev')
+    if: needs.changes.outputs.supporting_images == 'true' && github.repository == 'jasjohal200/helpdesk-ticketing-api' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/dev')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -149,7 +149,7 @@ jobs:
       - name: Verify provenance against this repository, workflow and commit
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_SIGNER: earlier-contributor/HelpDeskCloud-App/.github/workflows/supporting-images-ci.yml
+          EXPECTED_SIGNER: jasjohal200/helpdesk-ticketing-api/.github/workflows/supporting-images-ci.yml
         run: |
           set -euo pipefail
           for subject in \
@@ -167,7 +167,7 @@ jobs:
   publish:
     name: Separately approved supporting-image publication
     needs: [validate, attest]
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-App' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && vars.DEV_SUPPORTING_IMAGES_PUBLISH_ENABLED == 'true' && inputs.approve_publication == true
+    if: github.repository == 'jasjohal200/helpdesk-ticketing-api' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && vars.DEV_SUPPORTING_IMAGES_PUBLISH_ENABLED == 'true' && inputs.approve_publication == true
     environment: dev-supporting-images-publish
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -200,7 +200,7 @@ jobs:
       - name: Re-verify both image archive attestations before cloud authentication
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_SIGNER: earlier-contributor/HelpDeskCloud-App/.github/workflows/supporting-images-ci.yml
+          EXPECTED_SIGNER: jasjohal200/helpdesk-ticketing-api/.github/workflows/supporting-images-ci.yml
         run: |
           set -euo pipefail
           for subject in \
@@ -225,9 +225,9 @@ jobs:
       - name: Authenticate with the dedicated supporting-image WIF identity
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-support-images-dev
-          service_account: helpdesk-app-support-pub-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-support-pub-dev@your-gcp-project-id.iam.gserviceaccount.com
 
       - uses: google-github-actions/setup-gcloud@v3
 

@@ -25,18 +25,18 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: example-gcp-project
+  PROJECT_ID: your-gcp-project-id
   REGION: us-east1
   CLUSTER: helpdeskcloud-dev-gke
   NAMESPACE: helpdesk-dev
-  PROXY_IMAGE: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/cloud-sql-proxy
-  MIGRATION_IMAGE: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/postgres-client
+  PROXY_IMAGE: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/cloud-sql-proxy
+  MIGRATION_IMAGE: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/postgres-client
   JOB_NAME: helpdesk-dev-schema-001
 
 jobs:
   preflight:
     name: Check diagnostic or migration dispatch gates
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-App'
+    if: github.repository == 'jasjohal200/helpdesk-ticketing-api'
     runs-on: ubuntu-latest
     steps:
       - name: Reject unapproved refs and dispatches
@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF" == 'refs/heads/dev' ]] || { echo '::error::Database migration is limited to the protected dev branch.'; exit 1; }
-          [[ "$GITHUB_REPOSITORY" == 'earlier-contributor/HelpDeskCloud-App' ]] || { echo '::error::Unexpected repository.'; exit 1; }
+          [[ "$GITHUB_REPOSITORY" == 'jasjohal200/helpdesk-ticketing-api' ]] || { echo '::error::Unexpected repository.'; exit 1; }
           [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]] || { echo '::error::This workflow is manual-only.'; exit 1; }
           case "$MODE" in
             diagnostic)
@@ -142,9 +142,9 @@ jobs:
 
       - uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-migration-dev
-          service_account: helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com
       - name: Install the supported GKE authentication plugin
         uses: google-github-actions/setup-gcloud@v3
         with:

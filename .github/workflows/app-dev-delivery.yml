@@ -36,16 +36,16 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: example-gcp-project
+  PROJECT_ID: your-gcp-project-id
   REGION: us-east1
   CLUSTER: helpdeskcloud-dev-gke
   NAMESPACE: helpdesk-dev
-  IMAGE_REPOSITORY: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/helpdeskcloud
+  IMAGE_REPOSITORY: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/helpdeskcloud
 
 jobs:
   package:
     name: Test, build and scan reviewed source
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-App' && github.ref == 'refs/heads/dev' && vars.DEV_APP_CD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || inputs.https_stage == 'none')
+    if: github.repository == 'jasjohal200/helpdesk-ticketing-api' && github.ref == 'refs/heads/dev' && vars.DEV_APP_CD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || inputs.https_stage == 'none')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -117,9 +117,9 @@ jobs:
       # These dedicated app identities do not exist until separately approved.
       - uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-publish-dev
-          service_account: helpdesk-app-publisher-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-publisher-dev@your-gcp-project-id.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v3
       - name: Push commit-tagged image and resolve registry digest
         id: image
@@ -174,12 +174,12 @@ jobs:
         run: python -m pip install --disable-pip-version-check PyYAML==6.0.2
       - uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-deploy-dev
-          service_account: helpdesk-app-deployer-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-deployer-dev@your-gcp-project-id.iam.gserviceaccount.com
       - uses: google-github-actions/get-gke-credentials@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           cluster_name: helpdeskcloud-dev-gke
           location: us-east1
           use_dns_based_endpoint: true
@@ -266,7 +266,7 @@ jobs:
 
   https-edge:
     name: Separately approved HTTPS edge stage
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-App' && github.ref == 'refs/heads/dev' && github.event_name == 'workflow_dispatch' && inputs.https_stage != 'none'
+    if: github.repository == 'jasjohal200/helpdesk-ticketing-api' && github.ref == 'refs/heads/dev' && github.event_name == 'workflow_dispatch' && inputs.https_stage != 'none'
     environment: dev-app-deploy
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -334,12 +334,12 @@ jobs:
             "$HTTPS_SSL_POLICY" "$IAP_OAUTH_CLIENT_ID"
       - uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-app-deploy-dev
-          service_account: helpdesk-app-deployer-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-app-deployer-dev@your-gcp-project-id.iam.gserviceaccount.com
       - uses: google-github-actions/get-gke-credentials@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           cluster_name: helpdeskcloud-dev-gke
           location: us-east1
           use_dns_based_endpoint: true
