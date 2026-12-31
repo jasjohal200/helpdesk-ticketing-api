@@ -4,7 +4,7 @@ application:
   enabled: true
 replicaCount: 2
 image:
-  repository: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/helpdeskcloud
+  repository: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/helpdeskcloud
   digest: ""
   requireDigest: true
   pullPolicy: IfNotPresent
@@ -26,13 +26,13 @@ database:
     enabled: true
     path: /var/secrets/db-connection
     providerClass: helpdesk-dev-db
-    resourceName: projects/example-gcp-project/secrets/helpdesk-dev-db-connection/versions/latest
+    resourceName: projects/your-gcp-project-id/secrets/helpdesk-dev-db-connection/versions/latest
 cloudSqlProxy:
   enabled: true
   image:
-    repository: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/cloud-sql-proxy
+    repository: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/cloud-sql-proxy
     digest: ""
-  instanceConnectionName: example-gcp-project:us-east1:helpdeskcloud-dev-postgres
+  instanceConnectionName: your-gcp-project-id:us-east1:helpdeskcloud-dev-postgres
   resources:
     requests:
       cpu: 250m
@@ -47,17 +47,17 @@ serviceAccount:
   name: helpdesk-dev-app
   automountServiceAccountToken: true
   annotations:
-    iam.gke.io/gcp-service-account: helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com
+    iam.gke.io/gcp-service-account: helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com
 autoscaling:
   enabled: false
 migration:
   enabled: false
   serviceAccountName: helpdesk-dev-migrate
-  gcpServiceAccount: helpdesk-migrate-dev@example-gcp-project.iam.gserviceaccount.com
+  gcpServiceAccount: helpdesk-migrate-dev@your-gcp-project-id.iam.gserviceaccount.com
   providerClass: helpdesk-dev-db-admin
-  adminSecretResourceName: projects/example-gcp-project/secrets/helpdesk-dev-db-admin-password/versions/latest
+  adminSecretResourceName: projects/your-gcp-project-id/secrets/helpdesk-dev-db-admin-password/versions/latest
   image:
-    repository: us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/postgres-client
+    repository: us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/postgres-client
     digest: ""
   resources:
     requests:
