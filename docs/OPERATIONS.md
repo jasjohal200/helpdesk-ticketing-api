@@ -14,9 +14,9 @@ From an authorized GKE context, useful checks include:
 
 For public checks, use ordinary HTTPS so the client verifies the certificate:
 
-    curl --silent --show-error --dump-header - --output /dev/null https://helpdeskcloud.dynv6.net/
-    curl --silent --show-error --dump-header - --output /dev/null https://helpdeskcloud.dynv6.net/api/tickets
-    curl --silent --show-error --dump-header - --output /dev/null https://helpdeskcloud.dynv6.net/health/live
+    curl --silent --show-error --dump-header - --output /dev/null https://helpdesk.example.com/
+    curl --silent --show-error --dump-header - --output /dev/null https://helpdesk.example.com/api/tickets
+    curl --silent --show-error --dump-header - --output /dev/null https://helpdesk.example.com/health/live
 
 An anonymous request should be redirected through the configured Google IAP OAuth flow or receive an IAP denial. A 200 response or an unrelated redirect on /api/tickets is a security incident. Do not use TLS bypass flags. The owner has verified approved-account access, unauthorized-account denial and ticket persistence; deployment workflow #20 also records successful full HTTPS route validation.
 
@@ -34,7 +34,7 @@ The deployment RBAC manifests are namespace-scoped and must be reapplied after a
 
 ## Deprecated FreeDNS certificate resources
 
-The active hostname is helpdeskcloud.dynv6.net. Older FreeDNS resources for helpdeskcloud.chickenkiller.com remain Terraform-managed and protected by prevent_destroy:
+The active hostname is helpdesk.example.com. Older FreeDNS resources for helpdesk-old.example.com remain Terraform-managed and protected by prevent_destroy:
 
 - google_certificate_manager_dns_authorization.https
 - google_certificate_manager_certificate.https

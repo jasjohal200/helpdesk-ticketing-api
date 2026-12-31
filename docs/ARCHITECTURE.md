@@ -3,8 +3,8 @@
 ## Live request path
 
     User browser
-      → helpdeskcloud.dynv6.net DNS
-      → Google global HTTPS Load Balancer (34.8.56.208, TLS certificate map)
+      → helpdesk.example.com DNS
+      → Google global HTTPS Load Balancer (203.0.113.10, TLS certificate map)
       → Google Identity-Aware Proxy (approved Google account)
       → GKE Gateway and HTTPRoute, HTTPS port 443
       → helpdesk-helpdesk internal ClusterIP Service
@@ -35,6 +35,6 @@ The pipeline deploys an immutable digest that was scanned and published from the
     Manual Dev Plan → existing GCS state → strict plan and drift report
     Manual Dev Apply → fresh plan → protected Environment → safety guard → apply and read-only verification
 
-The App repository does not own Terraform state. See the [Infrastructure architecture and code walkthrough](https://github.com/earlier-contributor/HelpDeskCloud-Infra/blob/dev/docs/ARCHITECTURE.md) for VPC, Cloud SQL, GKE, IAM, state and Terraform workflow details.
+The App repository does not own Terraform state. See the [Infrastructure architecture and code walkthrough](https://github.com/jasjohal200/helpdesk-cloud-infrastructure/blob/dev/docs/ARCHITECTURE.md) for VPC, Cloud SQL, GKE, IAM, state and Terraform workflow details.
 
 Stage and Prod Terraform configuration and app promotion branches exist as preparation only. No Stage or Prod deployment is represented as live.

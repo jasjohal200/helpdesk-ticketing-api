@@ -1,6 +1,6 @@
 # HelpDesk Cloud demo
 
-Use the live Dev service at [helpdeskcloud.dynv6.net](https://helpdeskcloud.dynv6.net/) or a local Compose instance at http://localhost:8081.
+Use the live Dev service at [helpdesk.example.com](https://helpdesk.example.com/) or a local Compose instance at http://localhost:8081.
 
 ## Suggested walkthrough
 

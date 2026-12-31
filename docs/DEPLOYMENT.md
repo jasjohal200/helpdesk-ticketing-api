@@ -2,7 +2,7 @@
 
 ## Current deployment
 
-The working Dev deployment uses project example-gcp-project, region us-east1, Autopilot cluster helpdeskcloud-dev-gke, namespace helpdesk-dev, app release helpdesk and edge release helpdesk-edge. The app Service is helpdesk-helpdesk (ClusterIP). The database is private Cloud SQL PostgreSQL instance helpdeskcloud-dev-postgres. The public host is helpdeskcloud.dynv6.net, served through reserved IP 34.8.56.208, Certificate Manager map helpdesk-dev-https-map, and SSL policy helpdesk-dev-https-tls.
+The working Dev deployment uses project your-gcp-project-id, region us-east1, Autopilot cluster helpdeskcloud-dev-gke, namespace helpdesk-dev, app release helpdesk and edge release helpdesk-edge. The app Service is helpdesk-helpdesk (ClusterIP). The database is private Cloud SQL PostgreSQL instance helpdeskcloud-dev-postgres. The public host is helpdesk.example.com, served through reserved IP 203.0.113.10, Certificate Manager map helpdesk-dev-https-map, and SSL policy helpdesk-dev-https-tls.
 
 The exact IAP backend name is gkegw1-q0h0-helpdesk-dev-helpdesk-helpdesk-80-3xnr96g2yybt; its numeric ID is 0000000000000000000. The application JWT audience uses the IAP backend service identity for this deployment. The single approved user grant is managed in the separate https-access Terraform root. Never place OAuth client secrets or database credentials in the repository.
 
