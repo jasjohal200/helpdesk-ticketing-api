@@ -1,79 +1,148 @@
-# HelpDesk Cloud Application
+# HelpDesk Ticketing API
 
-HelpDesk Cloud is a ticketing application built with ASP.NET Core on .NET 10, PostgreSQL 17, Docker, Helm and GKE Autopilot. This repository owns the service, container, Kubernetes application and HTTPS Gateway releases. The companion [Infrastructure repository](https://github.com/earlier-contributor/HelpDeskCloud-Infra) owns Terraform and Google Cloud infrastructure.
+> **Project contributors:** Jas Johal (@jasjohal200) and Earlier Contributor (@earlier-contributor). **Original repository:** [earlier-contributor/HelpDeskCloud-App](https://github.com/earlier-contributor/HelpDeskCloud-App).
 
-## Deployed Dev service
+A support-ticketing web application: an ASP.NET Core (.NET 10) REST API with a
+small browser dashboard, backed by PostgreSQL 17. It is packaged as a non-root
+Docker container and ships with Helm charts for running on GKE (Google
+Kubernetes Engine) behind an HTTPS gateway protected by Google
+Identity-Aware Proxy (IAP).
 
-The verified Dev service is available at [helpdeskcloud.dynv6.net](https://helpdeskcloud.dynv6.net/). Google HTTPS Load Balancing and Identity-Aware Proxy protect the hostname. The owner has verified approved-account login, denial for an unauthorized account, ticket creation and persistence after refresh. Anonymous requests to the ticket API are denied by IAP. The .NET service also validates IAP-signed identity assertions as a second security boundary.
+This repository is the application half of a two-part project. The companion
+repository, helpdesk-cloud-infrastructure, holds the Terraform that provisions
+the cloud foundation (VPC, GKE cluster, private Cloud SQL, IAM, certificates).
 
-The application runs as two GKE replicas behind the internal helpdesk-helpdesk ClusterIP Service. A Cloud SQL Auth Proxy sidecar reaches private PostgreSQL using Workload Identity. Google Secret Manager supplies the database connection through the GKE Secret Manager CSI integration. The public edge is an HTTPS-only Gateway with a Google-managed certificate map and an IAP-enabled backend. The public IPv4 address is 34.8.56.208. Stage and Prod are prepared in repository configuration but are not live deployments.
+## What it does
 
-Known implementation evidence: [Terraform Dev Apply #45](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39543113140), [App Dev delivery #17](https://github.com/earlier-contributor/HelpDeskCloud-App/actions/runs/39544035682), and [full HTTPS application route #20](https://github.com/earlier-contributor/HelpDeskCloud-App/actions/runs/39545212194). The owner separately verified the current live login and ticket persistence.
+- Create, list, search, update, and delete support tickets through a dashboard
+  and a REST API (`/api/tickets`, `/api/tickets/stats`, `/api/info`).
+- Ticket fields are validated in the API (title length, category, priority,
+  status) and again by database constraints. SQL is parameterized.
+- Separate liveness (`/health/live`) and readiness (`/health/ready`) endpoints,
+  so a database outage does not trigger a pod restart loop.
+- Rate limiting, browser security headers, and application-side validation of
+  the signed IAP identity assertion (signature, issuer, audience, approved
+  email) as a second boundary behind the gateway.
+- GitHub Actions workflows for CI, protected image publication, GKE delivery,
+  and a separately gated database migration.
 
-## What the application provides
+## Architecture
 
-- Responsive dashboard and REST API for creating, listing, searching, updating and deleting support tickets.
-- PostgreSQL persistence, parameterized SQL, validation in the API and database constraints.
-- Liveness and readiness health endpoints, rate limiting and browser security headers.
-- A non-root container and Helm charts for the app, database proxy and separate HTTPS Gateway release.
-- Application-side IAP JWT checks for signature, issuer, backend audience and approved email.
-- GitHub Actions for application CI, protected immutable-image publication, protected GKE delivery, separately gated supporting images and a one-time database migration.
+```text
+Browser
+  -> HTTPS Gateway (Google-managed certificate, IAP enabled)
+  -> internal ClusterIP Service
+  -> ASP.NET Core pods (2 replicas, Helm chart in helm/helpdesk)
+       + Cloud SQL Auth Proxy sidecar (Workload Identity, no static keys)
+  -> private Cloud SQL PostgreSQL 17 (no public IP)
+```
 
-See [Architecture](docs/ARCHITECTURE.md), [Deployment](docs/DEPLOYMENT.md), [Rebuild](docs/REBUILD.md), [Demo](docs/DEMO.md), [Operations](docs/OPERATIONS.md) and the [code walkthrough](docs/CODE-WALKTHROUGH.md).
+Locally, Docker Compose runs the same app image against a local PostgreSQL
+container, bound to loopback only. The database connection string comes from
+an environment variable locally, or from a mounted secret file on GKE
+(Secret Manager via the CSI driver). No secrets are committed; see
+`.env.example` for the local-only template.
 
-## Local development with Docker Compose
+## Run it locally
 
-Requirements: Docker Desktop or Docker Engine with Compose. Compose binds only to loopback at http://localhost:8081 and maps that port to the container's port 8080.
+Requirements: Docker with Compose. That is the supported local path.
 
-1. Create a local environment file and set a unique local password:
+```bash
+cp .env.example .env        # then set a unique local password in .env
+docker compose up --build -d
+docker compose ps
+```
 
-    Copy-Item .env.example .env
+Open http://localhost:8081, create a sample ticket, then verify the service
+with the smoke-test script added in this adaptation:
 
-2. Start the service and database:
+```bash
+python3 scripts/smoke_test.py --base-url http://localhost:8081
+docker compose logs -f app  # follow logs
+docker compose down         # stop (add -v to also delete local data)
+```
 
-    docker compose up --build -d
-    docker compose ps
+The smoke test checks liveness, readiness, API info, and ticket stats, prints
+a pass or fail line per endpoint, and exits non-zero on any failure, so it can
+gate a deployment step or a runbook checklist. It uses only the Python
+standard library.
 
-3. Open http://localhost:8081 and create a sample ticket. Check the API and health endpoints:
+A direct .NET run is also possible if you have the .NET 10 SDK and a local
+PostgreSQL: set `ConnectionStrings__Default` and run
+`dotnet run --project src/HelpDeskCloud --urls http://localhost:8081`.
 
-    Invoke-RestMethod http://localhost:8081/health/live
-    Invoke-RestMethod http://localhost:8081/health/ready
-    Invoke-RestMethod http://localhost:8081/api/tickets/stats
+## Tests and validation
 
-4. Follow logs or stop the containers:
+```bash
+# Python support-tooling tests (standard library only)
+python3 -m unittest tests.test_smoke_test -v
 
-    docker compose logs -f app
-    docker compose down
+# Existing Python workflow, policy, and chart checks
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 
-Compose stores local data in the helpdesk_data volume. The command docker compose down -v deletes that local volume. Do not commit .env. The initial schema runs only when the local PostgreSQL data directory is first initialized; schema changes belong in versioned migrations.
+# .NET security and application checks (needs the .NET 10 SDK)
+dotnet run --project tests/HelpDeskCloud.Tests -c Release
+```
 
-For a direct .NET run, use the local PostgreSQL connection string and port 8081:
+Honest limits of this adaptation pass: the machine used here has Python 3.12
+and Node 24, but no .NET SDK, Helm, or Docker daemon. So the new Python tests
+were run and pass here, while the .NET build, the Helm chart rendering, and
+the Compose stack were not re-verified in this pass. Some existing Python
+chart tests need the `helm` binary and error without it; that is an
+environment gap, not a code change. CI (`.github/workflows/app-ci.yml` plus
+the lightweight `ci.yml` for the Python tooling) is where those checks run.
 
-    $env:ConnectionStrings__Default='Host=localhost;Port=5432;Database=helpdesk;Username=helpdesk;Password=YOUR_LOCAL_PASSWORD'
-    dotnet run --project src/HelpDeskCloud --urls http://localhost:8081
+## Skills demonstrated
 
-## Validation
+Relevant to application support, production support, cloud support, and junior
+DevOps roles:
 
-Run the dependency-light .NET security and application checks:
-
-    dotnet run --project tests/HelpDeskCloud.Tests -c Release
-
-Run Python workflow, policy and chart checks:
-
-    python -m unittest discover -s tests -p 'test_*.py' -v
-
-GitHub CI also builds and scans the Docker image, lints and renders Helm configurations, validates Kubernetes schemas and scans the repository for secrets. CI runs on pull requests and pushes to dev, stage and prod. Path-aware jobs skip unrelated build groups while the workflow itself always starts so required PR checks report a result.
+- Reading and operating a real service: health endpoints, structured logs,
+  rate limits, and clear failure modes at startup.
+- Incident triage basics: separating "process is alive" from "dependencies
+  are ready", and checking stats before digging into logs.
+- Containers and Kubernetes delivery: Dockerfile, Compose for local work,
+  Helm charts, HPA, RBAC manifests, and gated delivery workflows.
+- Cloud security habits: IAP at the edge plus in-app assertion checks,
+  Workload Identity instead of static keys, secrets from a secret manager.
+- Automation for support work: a dependency-free smoke test with unit tests
+  and CI, written to be run by whoever is on call.
 
 ## Repository map
 
-- .github/workflows/ — CI, protected Dev delivery, supporting-image release and one-time migration.
-- .github/scripts/ — fail-closed validation, change-scope detection and HTTPS/IAP edge checks.
-- src/HelpDeskCloud/ — HTTP API, database access, IAP security middleware and dashboard assets.
-- tests/ — .NET security tests and Python workflow, Helm and policy tests.
-- database/ — local initial schema and pinned PostgreSQL migration-client image.
-- helm/helpdesk/ — app Deployment, internal Service, proxy sidecar and CSI-backed database connection.
-- helm/https-edge-access/ — HTTPS Gateway, route, TLS policy, IAP backend policy and load-balancer health check.
-- k8s/ — namespace-scoped delivery and migration RBAC bootstrap manifests.
-- docs/history/ — implementation notes retained for historical context.
+- `src/HelpDeskCloud/` - API, data access, IAP middleware, dashboard assets.
+- `scripts/smoke_test.py` - endpoint smoke test (added in this adaptation).
+- `tests/` - .NET tests plus Python workflow, policy, and chart tests.
+- `database/` - local initial schema and migration-client image.
+- `helm/helpdesk/`, `helm/https-edge-access/` - app and HTTPS gateway charts.
+- `k8s/` - namespace-scoped delivery and migration RBAC manifests.
+- `.github/workflows/` - CI and protected delivery pipelines.
+- `docs/` - architecture, deployment, operations, rebuild, and demo notes.
+  Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+  [docs/OPERATIONS.md](docs/OPERATIONS.md), and
+  [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-The live schema migration has been completed. Rebuilding from scratch uses the runbook and requires an explicit, reviewed migration action. No routine deployment resets the database.
+## Troubleshooting
+
+Common local and deployment failures, with the first checks to run, are in
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Repository notes
+
+This copy preserves earlier commit history untouched. Changes in this
+portfolio copy, as new commits on top:
+
+- This README, rewritten for a support and junior DevOps audience, with honest
+  notes on what was and was not verified locally.
+- `scripts/smoke_test.py`, its unit tests, and a lightweight CI workflow
+  for the Python tooling.
+- `docs/TROUBLESHOOTING.md`.
+- The `docs/history/` notes (superseded phase write-ups) are removed. They remain
+  available in the original repository and in this repo's earlier commits.
+
+The deployed Dev environment described in earlier versions of the README
+is not operated from this copy. Workflow
+repository guards and signer identities in this copy point at the adapted
+repository; configure your own deployment identity (cloud project, Workload
+Identity, IAP user, and environment approvals) before enabling any delivery
+workflow.
