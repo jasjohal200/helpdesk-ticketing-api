@@ -36,7 +36,7 @@ metadata:
   namespace: helpdesk-dev
 subjects:
   - kind: User
-    name: helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com
+    name: helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com
     apiGroup: rbac.authorization.k8s.io
 roleRef:
   kind: Role
